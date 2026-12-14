@@ -23,11 +23,10 @@ over "GLOBAL" (
 over "SemanticsLabelsAPI" (
     customData = {
         string userDocBrief = """Use SemanticsLabelsAPI to label a prim with
-what it represents, such as a pin on a globe, in a named taxonomy."""
+what it represents in a named taxonomy."""
         string userDoc = """Use SemanticsLabelsAPI to label a prim with what it
-represents, such as a pin on a globe, in a named taxonomy. Tools can then
-select prims by label instead of by path, for example to hide the pins for
-planned trips.
+represents in a named taxonomy. Tools can then select prims by label instead
+of by path, for example to hide every place whose trip is still planned.
 
 Apply the schema once for each taxonomy, with the taxonomy's name as the
 instance name, then author the labels on the matching attribute:
@@ -45,7 +44,8 @@ def Xform "Paris" (
 
 Taxonomy names are chosen by each pipeline, such as `category` for what an
 object is, `shape` for its shape, and `trip` for whether a place has been
-visited. USD has no list of them, so a pipeline should agree on its names.
+visited. USD has no registry of taxonomy names, so pipelines need to manage
+and coordinate their taxonomy names directly.
 Labels are inherited: a prim's descendants add their own labels to its labels
 rather than replacing them.
 
@@ -69,7 +69,7 @@ The fallback value is an empty array. Each label is a token and may contain
 spaces, such as `"map pin"`. All labels in the array are weighted
 equally, and their order has no meaning. To express a hierarchy of labels,
 list every level, for example `["pushpin", "pin", "marker"]`. The attribute
-may be time sampled to describe a state that changes over a shot.
+may contain time samples to describe a state that changes over a shot.
 
 Note that this attribute holds only this prim's own labels. Labels authored
 on ancestors for the same taxonomy are inherited and added to these. A

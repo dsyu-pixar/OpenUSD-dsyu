@@ -7,10 +7,11 @@ possible to work with a scene by meaning instead. For example, a tool can
 select every pin, or hide the pins for planned trips.
 
 To label a prim, apply `SemanticsLabelsAPI` for a taxonomy and author the
-labels on that taxonomy's attribute. A taxonomy is a set of labels with a name,
-such as `category` for what an object is, `shape` for its shape, or `trip` for
-whether a place has been visited. Write the taxonomy's name after the schema's
-name, with a colon:
+labels on the schema's `labels` attribute for that taxonomy. A taxonomy is a
+set of labels with a name, and a prim can hold several labels from one
+taxonomy, such as `category` for the categories an object belongs to, `shape`
+for the shapes it is made of, or `trip` for the state of a trip to a place.
+Write the taxonomy's name after the schema's name, with a colon:
 
 ```{code-block} usda
 #usda 1.0
@@ -38,9 +39,10 @@ and then `visited`.
 (usdSemantics_inheritance)=
 ## Inheritance of Labels
 
-Labels are inherited down the prim hierarchy, much like primvars. Unlike
-primvars, a descendant's labels do not override its ancestor's labels. Labels
-for the same taxonomy accumulate instead.
+Labels are inherited down the prim hierarchy, much like primvars with
+`constant` interpolation. Unlike those primvars, a descendant's labels do not
+override its ancestor's labels. Labels for the same taxonomy accumulate
+instead.
 
 ```{code-block} usda
 #usda 1.0
@@ -75,6 +77,32 @@ and `point`.
 ancestor. `/Pin/Head` has the inherited labels `head`, `marker` and `pin`,
 and `/Pin/Tip` has the inherited labels `marker`, `pin`, `point` and `tip`.
 
+Labels keep adding on in the same way at every level. In the following scene,
+a summer trip is labeled `leisure` in the `tripReason` taxonomy, and a weekend
+at Mount Rushmore during that trip is labeled `educational`:
+
+```{code-block} usda
+#usda 1.0
+
+def Xform "SummerTrip" (
+    prepend apiSchemas = ["SemanticsLabelsAPI:tripReason"]
+)
+{
+    token[] semantics:labels:tripReason = ["leisure"]
+
+    def Xform "MountRushmoreWeekend" (
+        prepend apiSchemas = ["SemanticsLabelsAPI:tripReason"]
+    )
+    {
+        token[] semantics:labels:tripReason = ["educational"]
+    }
+}
+```
+
+`/SummerTrip/MountRushmoreWeekend` has the single direct label `educational`
+and the inherited labels `educational` and `leisure`, because the weekend was
+for both.
+
 To compute either set for a taxonomy, use `UsdSemanticsLabelsQuery`. Its
 `ComputeUniqueDirectLabels` and `ComputeUniqueInheritedLabels` methods return
 the labels in sorted order. To test for one label, use `HasDirectLabel` or
@@ -108,8 +136,8 @@ def Xform "Paris" (
 (usdSemantics_time_varying_labels)=
 ## Time-Varying Labels
 
-To describe a state that changes over time, author time samples on the labels
-attribute.
+To use labels to describe a state that changes over time, author time samples
+on the labels attribute.
 
 ```{code-block} usda
 #usda 1.0
@@ -144,9 +172,10 @@ once, or query only at single time codes.
 ## Filtering and Selection by Label
 
 The following scene is a globe with pins for three trips. The pin is defined
-once, as the `_Pin` class, and each city's pin inherits it. Every pin is
-labeled in the `category` taxonomy, each of its parts in the `shape` taxonomy,
-and each city in the `trip` taxonomy.
+once, as the `_Pin` class, and each city's pin inherits it. In the `category`
+taxonomy, the globe is labeled `globe` and `map`, and every pin is labeled
+`pin` and `marker`. The globe and each part of a pin are labeled in the
+`shape` taxonomy, and each city in the `trip` taxonomy.
 
 ```{code-block} usda
 #usda 1.0
@@ -200,9 +229,10 @@ class Xform "_Pin" (
 def Xform "World"
 {
     def Sphere "Globe" (
-        prepend apiSchemas = ["SemanticsLabelsAPI:shape"]
+        prepend apiSchemas = ["SemanticsLabelsAPI:category", "SemanticsLabelsAPI:shape"]
     )
     {
+        token[] semantics:labels:category = ["globe", "map"]
         token[] semantics:labels:shape = ["sphere"]
         double radius = 1
         color3f[] primvars:displayColor = [(0.2, 0.4, 0.8)]
